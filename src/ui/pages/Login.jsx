@@ -1,6 +1,7 @@
 
 import * as Yup from "yup";
 import { useEffect } from "react";
+import { toast } from "react-toastify";
 import { authorise, signin } from "../../service/Authservice";
 import { useFormik } from "formik";
 const Login = ({ setPage }) => {
@@ -13,7 +14,7 @@ const Login = ({ setPage }) => {
 
   useEffect(() => {
     authorise();
-  },[])
+  }, [])
 
   const formik = useFormik({
     initialValues: {
@@ -30,14 +31,20 @@ const Login = ({ setPage }) => {
     }),
     onSubmit: async (values, { resetForm, setSubmitting }) => {
       try {
-        const data = await signin(values);
-        if (data.status == 200) {
-          localStorage.setItem("LOCAL_JWT", data.token);
+        const response = await signin(values);
+        console.log(response);
+        if (response.success == true) {
+          localStorage.setItem("LOCAL_JWT", response.data.token);
           setPage("FIVE-PAISA");
+
+          //resetForm();
         }
-        resetForm();
+        else {
+          toast.error(response.message || "Login failed. Please try again.");
+        }
       } catch (error) {
         console.error("Error during login:", error);
+        toast.error(error.response?.data?.message || "Login failed. Please try again.");
         resetForm();
       } finally {
         setSubmitting(false);
@@ -63,10 +70,9 @@ const Login = ({ setPage }) => {
             id="username"
             className={`bg-gray-50 border border-gray-300 text-gray-900 text-md rounded-lg focus:ring-blue-500 focus:border-blue-500 
               block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 
-              dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500 ${
-                formik.touched.name && formik.errors.name
-                  ? "border-red-500"
-                  : ""
+              dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500 ${formik.touched.name && formik.errors.name
+                ? "border-red-500"
+                : ""
               }`}
             placeholder="user@gmail.com"
             {...formik.getFieldProps("username")}
@@ -92,9 +98,8 @@ const Login = ({ setPage }) => {
             id="password"
             className={`bg-gray-50 border border-gray-300 text-gray-900 text-xl rounded-lg focus:ring-blue-500 focus:border-blue-500 
     block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 
-    dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500 ${
-      formik.touched.password && formik.errors.password ? "border-red-500" : ""
-    }`}
+    dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500 ${formik.touched.password && formik.errors.password ? "border-red-500" : ""
+              }`}
             placeholder="********"
             {...formik.getFieldProps("password")}
             required

@@ -54,4 +54,4 @@ const userLogout = async () => {
   return null;
 };
 
-export { saveUserInfo, authorise, fivePaisaOtpLogin, userLogout, signin};
+export { saveUserInfo, authorise, fivePaisaOtpLogin, userLogout, signin };

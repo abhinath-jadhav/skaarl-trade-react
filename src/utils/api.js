@@ -7,9 +7,9 @@ const axiosSkaarl = axios.create({
 
 axiosSkaarl.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem("LOCAL_JWT"); 
+    const token = localStorage.getItem("LOCAL_JWT");
     if (token) {
-      config.headers["LOCAL_JWT"] = `Bearer ${token}`;
+      config.headers["Authorization"] = `Bearer ${token}`;
     }
     return config;
   },
