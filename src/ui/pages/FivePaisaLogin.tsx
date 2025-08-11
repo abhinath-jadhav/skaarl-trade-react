@@ -2,19 +2,17 @@ import React, { useState, useRef } from "react";
 import { fivePaisaOtpLogin } from "../../service/Authservice";
 import { useDispatch } from "react-redux";
 import { updateAuth } from "../../store/authSlice";
-import { useNavigate } from "react-router-dom";
 import { Loader } from "../Components";
 import Swal from "sweetalert2";
 
-const FivePaisaLogin = () => {
-  const inputRefs = useRef([]); // References for input fields
+const FivePaisaLogin = ({ setPage }: { setPage: (page: string) => void }) => {
+  const inputRefs = useRef<HTMLInputElement[]>([]); // References for input fields
   const [otp, setOtp] = useState(new Array(6).fill("")); // Stores OTP values
-  const [currentIndex, setCurrentIndex] = useState(0); // Tracks the active input field
 
   const dispatch = useDispatch();
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleInput = (e, index) => {
+  const handleInput = (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
     const value = e.target.value;
 
     if (/^[0-9]{1}$/.test(value)) {
@@ -26,13 +24,12 @@ const FivePaisaLogin = () => {
 
       // Move focus to the next input field
       if (index < otp.length - 1) {
-        setCurrentIndex(index + 1);
         inputRefs.current[index + 1]?.focus();
       }
     }
   };
 
-  const handleKeyDown = (e, index) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, index: number) => {
     if (e.key === "Backspace" || e.key === "Delete") {
       e.preventDefault();
 
@@ -44,23 +41,23 @@ const FivePaisaLogin = () => {
 
       // Move focus to the previous input field if backspacing and it's not the first input
       if (index > 0) {
-        setCurrentIndex(index - 1);
         inputRefs.current[index - 1]?.focus();
       }
     }
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     setIsLoading(true);
     e.preventDefault();
     console.log(otp.join(""));
 
     const response = await fivePaisaOtpLogin(otp.join(""));
+    console.log(response);
 
-    if (response.status === 200) {
+    if (response.success === true) {
       console.log(response);
       dispatch(updateAuth(true));
-      window.location.href = "http://localhost:5173";
+      setPage("OUTLET");
     } else {
       setIsLoading(false);
       setOtp(new Array(6).fill(""));
@@ -90,13 +87,17 @@ const FivePaisaLogin = () => {
               key={index}
               type="text"
               className={`w-10 h-10 p-2 md:p-4 md:w-14 md:h-14 md:text-2xl md:font-extrabold text-center text-slate-900 bg-white border "border-indigo-400 focus:ring-indigo-100 border-transparent hover:border-slate-300 appearance-none rounded outline-none`}
-              maxLength="1"
+              maxLength={1}
               value={otp[index]}
-              ref={(el) => (inputRefs.current[index] = el)}
+              ref={(el) => {
+                if (el) {
+                  inputRefs.current[index] = el;
+                }
+              }}
               onKeyDown={(e) => handleKeyDown(e, index)}
               onChange={(e) => handleInput(e, index)}
-              //disabled={currentIndex !== index}
-              // Disable all inputs except the current one
+            //disabled={currentIndex !== index}
+            // Disable all inputs except the current one
             />
           ))}
         </div>

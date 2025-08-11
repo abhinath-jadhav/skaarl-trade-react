@@ -1,10 +1,14 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+
+interface CurrentPriceState {
+  [key: string]: string;
+}
 
 const currentPriceSlice = createSlice({
   name: "currentPriceSlice",
-  initialState: {},
+  initialState: {} as CurrentPriceState,
   reducers: {
-    updatePrice: (state, action) => {
+    updatePrice: (state, action: PayloadAction<Record<string, string>>) => {
       const updatedState = { ...state };
 
       for (const instrumentId in action.payload) {

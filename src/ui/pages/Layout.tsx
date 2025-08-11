@@ -1,6 +1,6 @@
-import { useDispatch, useSelector } from "react-redux";
-import { Navbar, Footer, HomeSideBar, Menus, Loader } from "../Components";
-import { Outlet, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { Navbar, Footer, HomeSideBar, Loader } from "../Components";
+import { Outlet, } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { authorise } from "../../service/Authservice";
 import { updateAuth } from "../../store/authSlice";
@@ -8,13 +8,12 @@ import Login from "./Login";
 import FivePaisaLogin from "./FivePaisaLogin";
 
 const Layout = () => {
-  const isAuth = useSelector((state) => state.authSlice);
   const [user, setUser] = useState(null);
   const dispatch = useDispatch();
-  const [page, setPage] = useState("LOGIN");
+  const [page, setPage] = useState<string>("LOGIN");
   const [isLoading, setIsLoading] = useState(true);
 
-  const renderPage = (page) => {
+  const renderPage = (page: string) => {
     switch (page) {
       case "OUTLET":
         return (
@@ -33,7 +32,7 @@ const Layout = () => {
       case "LOGIN":
         return <Login setPage={setPage} />;
       case "FIVE-PAISA":
-        return <FivePaisaLogin />;
+        return <FivePaisaLogin setPage={setPage} />;
       default:
         return <div>Page not found</div>;
     }
@@ -41,8 +40,11 @@ const Layout = () => {
 
   useEffect(() => {
     localStorage.setItem("broker", "fivePaisa");
+    console.log(page);
+
     const fetchUser = async () => {
       const response = await authorise();
+      console.log(response);
       setIsLoading(false);
       if (response && response.status == 200) {
         setUser(response.data.clientCode);

@@ -1,10 +1,10 @@
 import React, { useState, useRef } from "react";
 
 const OtpForm = () => {
-  const inputRefs = useRef([]);
+  const inputRefs = useRef<HTMLInputElement[]>([]);
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
 
-  const handleInputChange = (e, index) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
     const value = e.target.value;
     if (/^\d$/.test(value)) {
       const newOtp = [...otp];
@@ -13,12 +13,12 @@ const OtpForm = () => {
 
       // Focus next input
       if (index < inputRefs.current.length - 1) {
-        inputRefs.current[index + 1].focus();
+        inputRefs.current[index + 1]?.focus();
       }
     }
   };
 
-  const handleKeyDown = (e, index) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, index: number) => {
     if (e.key === "Backspace" || e.key === "Delete") {
       const newOtp = [...otp];
       newOtp[index] = "";
@@ -26,12 +26,12 @@ const OtpForm = () => {
 
       // Focus previous input
       if (index > 0) {
-        inputRefs.current[index - 1].focus();
+        inputRefs.current[index - 1]?.focus();
       }
     }
   };
 
-  const handlePaste = (e) => {
+  const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
     e.preventDefault();
     const pastedData = e.clipboardData.getData("text");
     if (/^\d{4}$/.test(pastedData)) {
@@ -43,7 +43,7 @@ const OtpForm = () => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     alert(`Submitted OTP: ${otp.join("")}`);
   };
@@ -68,9 +68,13 @@ const OtpForm = () => {
                   <input
                     key={index}
                     type="text"
-                    maxLength="1"
+                    maxLength={1}
                     value={digit}
-                    ref={(el) => (inputRefs.current[index] = el)}
+                    ref={(el) => {
+                      if (el) {
+                        inputRefs.current[index] = el;
+                      }
+                    }}
                     className="w-14 h-14 text-center text-2xl font-extrabold text-slate-900 bg-slate-100 border border-transparent hover:border-slate-200 appearance-none rounded p-4 outline-none focus:bg-white focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
                     onChange={(e) => handleInputChange(e, index)}
                     onKeyDown={(e) => handleKeyDown(e, index)}
